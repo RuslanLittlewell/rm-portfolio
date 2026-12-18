@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output and caches
+dist/
+.astro/
+.vite/
+*.tsbuildinfo
+cms/.next/
+cms/next-env.d.ts
+
+# Secrets and local environment (keep the example)
+.env
+.env.*
+!.env.example
+*.pem
+
+# CMS data: database, its backups and uploaded files
+*.db
+*.db-journal
+*.db.bak*
+cms/media/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors, OS and local tooling
+.DS_Store
+.vscode/
+.idea/
+.claude/

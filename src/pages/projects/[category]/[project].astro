@@ -1,0 +1,364 @@
+---
+import type { GetStaticPaths } from "astro";
+import { ArrowUpRight } from "lucide-react";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import TopBar from "../../../components/projects/TopBar.astro";
+import ProjectSlider from "../../../components/projects/ProjectSlider";
+import { ProjectStack } from "../../../components/shared/ProjectStack";
+import { getCategories, getHome, getProjects, populated, withBase } from "../../../lib/cms";
+import { inCategory, projectBackground, projectHref, projectSlides } from "../../../lib/projects";
+
+export const getStaticPaths = (async () => {
+  const [categories, projects] = await Promise.all([getCategories(), getProjects()]);
+  return categories.flatMap((category) => {
+    const list = projects.filter((p) => inCategory(p, category));
+    return list.map((project, i) => ({
+      params: { category: category.slug, project: project.slug },
+      props: { category, project, prev: list[i - 1], next: list[i + 1] },
+    }));
+  });
+}) satisfies GetStaticPaths;
+
+const { category, project: p, prev, next } = Astro.props;
+const home = await getHome();
+const slides = await projectSlides(p);
+
+const responsibilities = (p.responsibilities ?? []).map((r) => r.text);
+const groups = (p.groups ?? []).map((g) => ({ title: g.title, items: (g.items ?? []).map((i) => i.text) }));
+const stack = (p.stack ?? []).map((item) => ({
+  label: item.label,
+  slug: item.icon,
+  background: item.background,
+  color: item.color,
+  iconUrl: item.iconUrl ?? undefined,
+}));
+const stackHeight = p.stackHeight ?? Math.max(240, 150 + stack.length * 8);
+const categoriesOf = (p.categories ?? []).map((c) => populated(c)).filter((c) => c !== undefined);
+const siteHref = p.siteUrl ? (/^https?:/.test(p.siteUrl) ? p.siteUrl : `https://${p.siteUrl}`) : undefined;
+---
+
+<BaseLayout theme="paper" title={`${p.title} — ${home.metaTitle}`} description={p.description}>
+  <main class="page">
+    <TopBar
+      trail={[
+        { label: "Home", href: withBase("/") },
+        { label: category.name, href: withBase(`projects/${category.slug}/`) },
+      ]}
+      current={p.title}
+    />
+
+    <header class="hero">
+      <div class="headline">
+        <h1><span>{p.title}</span></h1>
+        {p.badge && <span class="badge">{p.badge}</span>}
+      </div>
+      <p class="lead">{p.description}</p>
+      <div class="meta">
+        {
+          categoriesOf.map((c) => (
+            <a class="chip" href={withBase(`projects/${c.slug}/`)}>
+              {c.name}
+            </a>
+          ))
+        }
+        {
+          siteHref && (
+            <a class="visit" href={siteHref} target="_blank" rel="noopener">
+              Visit {p.siteUrl} <ArrowUpRight aria-hidden="true" />
+            </a>
+          )
+        }
+      </div>
+    </header>
+
+    {
+      slides.length > 0 && (
+        <section class="block" aria-label="Screenshots">
+          <ProjectSlider client:load slides={slides} title={p.title} background={projectBackground(p)} />
+        </section>
+      )
+    }
+
+    {
+      (responsibilities.length > 0 || groups.length > 0) && (
+        <section class="block" aria-labelledby="built">
+          <h2 id="built">{p.responsibilitiesTitle || "What I built"}</h2>
+          {responsibilities.length > 0 && (
+            <ol class="built">
+              {responsibilities.map((text, i) => (
+                <li>
+                  <span class="num" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {text}
+                </li>
+              ))}
+            </ol>
+          )}
+          {groups.length > 0 && (
+            <div class="groups">
+              {groups.map((group) => (
+                <section class="group">
+                  <h3>{group.title}</h3>
+                  <ul>
+                    {group.items.map((text) => (
+                      <li>{text}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+        </section>
+      )
+    }
+
+    {
+      stack.length > 0 && (
+        <section class="block" aria-labelledby="stack">
+          <div class="stack-head">
+            <h2 id="stack">Tech stack</h2>
+            <p>Drag the chips around.</p>
+          </div>
+          <ProjectStack client:visible items={stack} height={stackHeight} variant="paper" />
+        </section>
+      )
+    }
+
+    {
+      (prev || next) && (
+        <nav class="pager" aria-label={`More ${category.name}`}>
+          {prev ? (
+            <a href={projectHref(category, prev)} rel="prev">
+              <span>← Previous</span>
+              <strong>{prev.title}</strong>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a class="next" href={projectHref(category, next)} rel="next">
+              <span>Next →</span>
+              <strong>{next.title}</strong>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </main>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 48px) clamp(16px, 5vw, 64px) 80px;
+  }
+
+  .hero {
+    display: grid;
+    gap: 18px;
+    margin: clamp(28px, 6vw, 64px) 0 clamp(28px, 4vw, 44px);
+  }
+  .headline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 18px;
+  }
+  h1 {
+    margin: 0;
+    font: 700 clamp(44px, 8vw, 104px) / 0.95 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.055em;
+  }
+  h1 span {
+    background: linear-gradient(transparent 68%, #dcfc39 68% 92%, transparent 92%);
+    padding-right: 0.06em;
+  }
+  .badge {
+    margin-bottom: 0.6em;
+    padding: 3px 11px;
+    border: 1.5px solid #101010;
+    border-radius: 999px;
+    background: #ffedaa;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .lead {
+    max-width: 62ch;
+    margin: 0;
+    font-size: clamp(18px, 1.6vw, 22px);
+    line-height: 1.45;
+    color: #2b2b27;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .chip {
+    padding: 5px 13px;
+    border: 2px solid #101010;
+    border-radius: 999px;
+    background: white;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .chip:hover {
+    background: #f3f1e4;
+  }
+  .visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 5px 14px;
+    border: 2px solid #101010;
+    border-radius: 999px;
+    background: #dcfc39;
+    box-shadow: 2px 3px #101010;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .visit :global(svg) {
+    width: 1.05em;
+    height: 1.05em;
+  }
+
+  .block {
+    margin-top: clamp(40px, 6vw, 72px);
+  }
+  h2 {
+    margin: 0 0 20px;
+    font: 700 clamp(30px, 4vw, 48px) / 1 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.05em;
+  }
+
+  .built {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .built li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 2px solid #101010;
+    border-radius: 12px;
+    background: white;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .num {
+    flex: none;
+    min-width: 2.4em;
+    padding: 1px 0;
+    border: 1.5px solid #101010;
+    border-radius: 6px;
+    background: #dcfc39;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 20px;
+    margin-top: 24px;
+  }
+  .group {
+    padding: 20px 22px;
+    border: 2px solid #101010;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 5px 6px #101010;
+  }
+  h3 {
+    margin: 0 0 12px;
+    font: 700 22px/1.1 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.03em;
+  }
+  .group ul {
+    display: grid;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .group li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .group li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.58em;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: #101010;
+  }
+
+  .stack-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+  .stack-head p {
+    margin: 0 0 20px;
+    color: #6a6a63;
+    font-size: 15px;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: clamp(48px, 7vw, 88px);
+    padding-top: 28px;
+    border-top: 2px solid #101010;
+  }
+  .pager a {
+    display: grid;
+    gap: 4px;
+    padding: 16px 18px;
+    border: 2px solid #101010;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 3px 4px #101010;
+  }
+  .pager a:hover {
+    background: #dcfc39;
+  }
+  .pager .next {
+    grid-column: 2;
+    text-align: right;
+  }
+  .pager span {
+    color: #6a6a63;
+    font-size: 14px;
+  }
+  .pager strong {
+    font-size: 20px;
+    letter-spacing: -0.03em;
+  }
+  @media (max-width: 640px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pager .next {
+      grid-column: auto;
+    }
+  }
+</style>

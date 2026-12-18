@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import IntroScene, { type IntroContent } from "../components/intro/IntroScene";
+import { getCategories, getHome, getProfile, mediaUrl, withBase } from "../lib/cms";
+
+const [home, categories, profile] = await Promise.all([getHome(), getCategories(), getProfile()]);
+const cvUrl = mediaUrl(profile.cvFile);
+
+const content: IntroContent = {
+  greeting: home.greeting,
+  name: home.name,
+  role: home.role,
+  roleNote: home.roleNote,
+  links: (home.links ?? []).map(({ label, url, highlight }) => ({ label, url, highlight })),
+  profile: (home.profileSections ?? []).map(({ label, icon, color, opens, url }) => ({
+    label,
+    icon,
+    color,
+    ...(opens === "link" ? { href: url } : { modal: opens }),
+  })),
+  categories: categories.map(({ name, icon, color, slug }) => ({
+    label: name,
+    icon,
+    color,
+    href: withBase(`projects/${slug}/`),
+  })),
+  details: {
+    headline: profile.headline,
+    location: profile.location,
+    summary: profile.summary,
+    experience: (profile.experience ?? []).map((job) => ({
+      role: job.role,
+      company: job.company,
+      period: job.period,
+      location: job.location,
+      employment: job.employment,
+      highlights: (job.highlights ?? []).map((h) => h.text),
+    })),
+    skills: (profile.skills ?? []).map(({ title, items }) => ({ title, items })),
+    technologies: (profile.technologies ?? []).map(({ title, items }) => ({ title, items })),
+    languages: (profile.languages ?? []).map(({ language, level }) => ({ language, level })),
+    certifications: (profile.certifications ?? []).map(({ title, issuer, period, description }) => ({
+      title,
+      issuer,
+      period,
+      description,
+    })),
+    education: (profile.education ?? []).map(({ institution, degree, period }) => ({
+      institution,
+      degree,
+      period,
+    })),
+    cv: cvUrl ? { url: cvUrl, downloadName: profile.cvDownloadName || "CV.pdf" } : null,
+  },
+};
+---
+
+<BaseLayout title={home.metaTitle} description={home.metaDescription ?? undefined}>
+  <main class="bg-[#0A0A0A]">
+    <IntroScene client:only="react" content={content} characterAlt={home.characterAlt ?? undefined} />
+  </main>
+</BaseLayout>

@@ -1,0 +1,169 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import TopBar from "../../../components/projects/TopBar.astro";
+import ProjectCard from "../../../components/projects/ProjectCard.astro";
+import { iconFor } from "../../../lib/icons";
+import { getCategories, getHome, getProjects, withBase } from "../../../lib/cms";
+import {
+  coverMedia,
+  inCategory,
+  isPortrait,
+  picture,
+  projectBackground,
+  projectHref,
+} from "../../../lib/projects";
+
+export const getStaticPaths = (async () => {
+  const [categories, projects] = await Promise.all([getCategories(), getProjects()]);
+  return categories.map((category) => ({
+    params: { category: category.slug },
+    props: { category, categories, projects: projects.filter((p) => inCategory(p, category)) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { category, categories, projects } = Astro.props;
+const home = await getHome();
+const Icon = iconFor(category.icon);
+
+const cards = await Promise.all(
+  projects.map(async (project) => {
+    const media = coverMedia(project);
+    return {
+      project,
+      href: projectHref(category, project),
+      background: projectBackground(project),
+      portrait: media ? isPortrait(media) : false,
+      cover: media && (await picture(media, isPortrait(media) ? 900 : 1100)),
+    };
+  }),
+);
+---
+
+<BaseLayout theme="paper" title={`${category.name} — ${home.metaTitle}`} description={home.metaDescription ?? undefined}>
+  <main class="page">
+    <TopBar trail={[{ label: "Home", href: withBase("/") }]} current={category.name} />
+
+    <header class="hero">
+      <span class="tile" style={{ background: category.color }}>
+        <Icon strokeWidth={1.7} aria-hidden="true" />
+      </span>
+      <div>
+        <h1>{category.name}</h1>
+        <p class="count">
+          {projects.length === 0 ? "No projects yet" : `${projects.length} project${projects.length > 1 ? "s" : ""}`}
+        </p>
+      </div>
+    </header>
+
+    <nav class="cats" aria-label="Project categories">
+      {
+        categories.map((c) => (
+          <a href={withBase(`projects/${c.slug}/`)} aria-current={c.id === category.id ? "page" : undefined}>
+            {c.name}
+          </a>
+        ))
+      }
+    </nav>
+
+    {
+      cards.length ? (
+        <ul class="grid">
+          {cards.map((card) => (
+            <ProjectCard {...card} />
+          ))}
+        </ul>
+      ) : (
+        <section class="empty">
+          <p>Nothing here yet — projects in this category are on the way.</p>
+          <a href={withBase("/")}>Back to the home page</a>
+        </section>
+      )
+    }
+  </main>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: clamp(20px, 4vw, 48px) clamp(16px, 5vw, 64px) 80px;
+  }
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2vw, 24px);
+    margin: clamp(28px, 6vw, 64px) 0 24px;
+  }
+  .tile {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: clamp(64px, 8vw, 96px);
+    aspect-ratio: 1;
+    border: 2px solid #101010;
+    border-radius: 14px;
+    box-shadow: 4px 5px #101010;
+  }
+  .tile :global(svg) {
+    width: 56%;
+    height: 56%;
+  }
+  h1 {
+    margin: 0;
+    font: 700 clamp(40px, 7vw, 92px) / 0.95 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.055em;
+  }
+  .count {
+    margin: 10px 0 0;
+    color: #6a6a63;
+    font-size: 17px;
+  }
+
+  .cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+  .cats a {
+    padding: 6px 14px;
+    border: 2px solid #101010;
+    border-radius: 999px;
+    background: white;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .cats a:hover {
+    background: #f3f1e4;
+  }
+  .cats a[aria-current="page"] {
+    background: #dcfc39;
+    box-shadow: 2px 3px #101010;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: clamp(20px, 3vw, 32px);
+    margin: 0;
+    padding: 0;
+  }
+
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    padding: 32px;
+    border: 2px dashed #101010;
+    border-radius: 16px;
+    font-size: 18px;
+  }
+  .empty p {
+    margin: 0;
+  }
+  .empty a {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+</style>

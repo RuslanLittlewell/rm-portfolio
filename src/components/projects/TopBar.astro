@@ -1,0 +1,82 @@
+---
+interface Props {
+  trail: { label: string; href: string }[];
+  current: string;
+}
+
+const { trail, current } = Astro.props;
+const back = trail.at(-1);
+---
+
+<nav class="bar" aria-label="Breadcrumb">
+  {
+    back && (
+      <a class="back" href={back.href}>
+        <span aria-hidden="true">←</span>
+        <span class="sr-only">Back to</span> {back.label}
+      </a>
+    )
+  }
+  <ol>
+    {
+      trail.map((item) => (
+        <li>
+          <a href={item.href}>{item.label}</a>
+        </li>
+      ))
+    }
+    <li aria-current="page">{current}</li>
+  </ol>
+</nav>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.55em 1.1em;
+    border: 2px solid #101010;
+    border-radius: 8px;
+    background: #dcfc39;
+    box-shadow: 3px 4px #101010;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .back:hover {
+    translate: 0 -1px;
+    box-shadow: 4px 5px #101010;
+  }
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    color: #6a6a63;
+  }
+  li + li::before {
+    content: "/";
+    margin-right: 6px;
+  }
+  ol a:hover {
+    color: #101010;
+    text-decoration: underline;
+  }
+  [aria-current="page"] {
+    color: #101010;
+    font-weight: 600;
+  }
+  @media (max-width: 640px) {
+    ol {
+      display: none;
+    }
+  }
+</style>

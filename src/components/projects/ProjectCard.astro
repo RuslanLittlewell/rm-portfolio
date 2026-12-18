@@ -1,0 +1,192 @@
+---
+import { ArrowUpRight } from "lucide-react";
+import type { Project } from "../../lib/cms";
+import type { Picture } from "../../lib/projects";
+
+interface Props {
+  project: Project;
+  href: string;
+  background: string;
+  cover?: Picture;
+  portrait?: boolean;
+}
+
+const { project, href, background, cover, portrait } = Astro.props;
+const stack = (project.stack ?? []).map((item) => item.label);
+const shown = stack.slice(0, 4);
+---
+
+<li class="card">
+  <a href={href} class="link">
+    <div class:list={["cover", { portrait }]} style={{ background }}>
+      {
+        cover && (
+          <img
+            src={cover.src}
+            width={cover.width}
+            height={cover.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        )
+      }
+    </div>
+    <div class="body">
+      <div class="title">
+        <h2>{project.title}</h2>
+        {project.badge && <span class="badge">{project.badge}</span>}
+      </div>
+      <p class="summary">{project.description}</p>
+      {
+        shown.length > 0 && (
+          <ul class="tags" aria-label="Tech stack">
+            {shown.map((label) => (
+              <li>{label}</li>
+            ))}
+            {stack.length > shown.length && <li class="more">+{stack.length - shown.length}</li>}
+          </ul>
+        )
+      }
+      <span class="cta">
+        View project <ArrowUpRight aria-hidden="true" />
+      </span>
+    </div>
+  </a>
+</li>
+
+<style>
+  .card {
+    list-style: none;
+  }
+  .link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 2px solid #101010;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 5px 6px #101010;
+    overflow: hidden;
+    transition:
+      translate 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .link:hover,
+  .link:focus-visible {
+    translate: -2px -3px;
+    box-shadow: 8px 9px #101010;
+  }
+  .link:focus-visible {
+    outline: 3px solid #dcfc39;
+    outline-offset: 3px;
+  }
+
+  .cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    padding: 22px 22px 0;
+    border-bottom: 2px solid #101010;
+    overflow: hidden;
+  }
+  .cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    border: 2px solid #101010;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    transition: translate 0.35s ease;
+  }
+  .cover.portrait img {
+    width: auto;
+    margin: 0 auto;
+    aspect-ratio: 9 / 19.5;
+    border-radius: 16px 16px 0 0;
+  }
+  .link:hover .cover img {
+    translate: 0 -6px;
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 20px 20px;
+  }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  h2 {
+    margin: 0;
+    font: 700 26px/1.1 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: -0.04em;
+  }
+  .badge {
+    padding: 2px 9px;
+    border: 1.5px solid #101010;
+    border-radius: 999px;
+    background: #ffedaa;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .summary {
+    margin: 0;
+    color: #3d3d38;
+    font-size: 15px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+  }
+  .tags li {
+    list-style: none;
+    padding: 2px 9px;
+    border: 1.5px solid #101010;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .tags .more {
+    border-style: dashed;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .cta :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+    transition: translate 0.2s ease;
+  }
+  .link:hover .cta :global(svg) {
+    translate: 2px -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .link,
+    .cover img,
+    .cta :global(svg) {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,16 @@
+[data-arm="left"] .elbow {
+  --lift: max(0, -1 * var(--gesture, 0));
+}
+
+[data-arm="right"] .elbow {
+  --lift: max(0, var(--gesture, 0));
+}
+
+.elbow {
+  transform-origin: 519px 561px;
+  transform: rotate(calc(-113deg * var(--lift)));
+  --open: clamp(0, (var(--lift) - 0.45) * 1000, 1);
+}
+
+.hand { opacity: calc(1 - var(--open)); }
+.palm { opacity: var(--open); }
