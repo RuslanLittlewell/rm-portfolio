@@ -138,7 +138,7 @@ export const profile = {
     },
     {
       title: 'Tooling & testing',
-      items: ['Vite', 'Docker', 'Git', 'GitLab', 'Jira', 'Cypress', 'Playwright'],
+      items: ['Vite', 'Webpack', 'Docker', 'Git', 'GitLab', 'Jira', 'Cypress', 'Playwright'],
     },
     {
       title: 'AI-assisted engineering',

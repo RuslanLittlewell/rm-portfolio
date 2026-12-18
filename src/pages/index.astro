@@ -55,8 +55,8 @@ const content: IntroContent = {
 };
 ---
 
-<BaseLayout title={home.metaTitle} description={home.metaDescription ?? undefined}>
-  <main class="bg-[#0A0A0A]">
+<BaseLayout theme="paper" title={home.metaTitle} description={home.metaDescription ?? undefined}>
+  <main>
     <IntroScene client:only="react" content={content} characterAlt={home.characterAlt ?? undefined} />
   </main>
 </BaseLayout>

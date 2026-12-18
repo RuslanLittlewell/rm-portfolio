@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { navigate } from "astro:transitions/client";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowUp, ArrowUpRight, Mouse } from "lucide-react";
 import { iconFor } from "../../lib/icons";
@@ -14,7 +15,7 @@ export type WheelItem = {
 
 function open(href: string) {
   if (/^https?:/.test(href)) window.open(href, "_blank", "noopener");
-  else window.location.assign(href);
+  else void navigate(href);
 }
 
 export function cursorSide(x: number) {

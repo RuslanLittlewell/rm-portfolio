@@ -4,6 +4,8 @@ import ImagePreview from "../shared/ImagePreview";
 import type { Slide } from "../../lib/projects";
 import s from "./ProjectSlider.module.css";
 
+const BEZEL = 0.045;
+
 type Props = {
   slides: Slide[];
   title: string;
@@ -72,38 +74,39 @@ export default function ProjectSlider({ slides, title, background }: Props) {
           aria-label={`${title} screenshots`}
           aria-roledescription="carousel"
         >
-          {images.map((slide, i) => (
-            <li
-              key={slide.thumb.src}
-              className={s.slide}
-              style={
-                {
-                  aspectRatio: `${slide.thumb.width} / ${slide.thumb.height}`,
-                  "--ratio": slide.thumb.width / slide.thumb.height,
-                } as CSSProperties
-              }
-            >
-              <button
-                type="button"
-                className={s.shot}
-                onClick={() => setPreview(i)}
-                aria-label={`Open screenshot ${i + 1} of ${images.length}`}
+          {images.map((slide, i) => {
+            const phone = slide.thumb.height > slide.thumb.width * 1.6;
+            const ratio = phone
+              ? 1 / ((1 - 2 * BEZEL) * (slide.thumb.height / slide.thumb.width) + 2 * BEZEL)
+              : slide.thumb.width / slide.thumb.height;
+            return (
+              <li
+                key={slide.thumb.src}
+                className={phone ? `${s.slide} ${s.phoneSlide}` : s.slide}
+                style={{ aspectRatio: ratio, "--ratio": ratio } as CSSProperties}
               >
-                <img
-                  src={slide.thumb.src}
-                  width={slide.thumb.width}
-                  height={slide.thumb.height}
-                  alt={slide.thumb.alt}
-                  loading={i < 3 ? "eager" : "lazy"}
-                  decoding="async"
-                  draggable={false}
-                />
-                <span className={s.zoom} aria-hidden>
-                  <Expand />
-                </span>
-              </button>
-            </li>
-          ))}
+                <button
+                  type="button"
+                  className={phone ? `${s.shot} ${s.phone}` : s.shot}
+                  onClick={() => setPreview(i)}
+                  aria-label={`Open screenshot ${i + 1} of ${images.length}`}
+                >
+                  <img
+                    src={slide.thumb.src}
+                    width={slide.thumb.width}
+                    height={slide.thumb.height}
+                    alt={slide.thumb.alt}
+                    loading={i < 3 ? "eager" : "lazy"}
+                    decoding="async"
+                    draggable={false}
+                  />
+                  <span className={s.zoom} aria-hidden>
+                    <Expand />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
