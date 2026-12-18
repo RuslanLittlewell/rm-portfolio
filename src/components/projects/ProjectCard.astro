@@ -20,7 +20,21 @@ const shown = stack.slice(0, 4);
   <a href={href} class="link">
     <div class:list={["cover", { portrait }]} style={{ background }}>
       {
-        cover && (
+        cover && portrait && (
+          <span class="device">
+            <img
+              src={cover.src}
+              width={cover.width}
+              height={cover.height}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+        )
+      }
+      {
+        cover && !portrait && (
           <img
             src={cover.src}
             width={cover.width}
@@ -100,14 +114,46 @@ const shown = stack.slice(0, 4);
     border-radius: 10px 10px 0 0;
     transition: translate 0.35s ease;
   }
-  .cover.portrait img {
-    width: auto;
-    margin: 0 auto;
-    aspect-ratio: 9 / 19.5;
-    border-radius: 16px 16px 0 0;
+  .cover.portrait {
+    container-type: inline-size;
   }
-  .link:hover .cover img {
+  .device {
+    position: relative;
+    display: block;
+    width: 44cqw;
+    margin: 0 auto;
+    padding: 2cqw 2cqw 0;
+    border: 2px solid #101010;
+    border-radius: 6.6cqw;
+    background: #161616;
+    box-shadow: inset 0 0 0 0.55cqw #2c2c2c;
+    transition: translate 0.35s ease;
+  }
+  .device::before {
+    content: "";
+    position: absolute;
+    top: 3.1cqw;
+    left: 50%;
+    z-index: 1;
+    width: 12.8cqw;
+    height: 3.7cqw;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: #101010;
+  }
+  .device img {
+    height: auto;
+    aspect-ratio: 1179 / 2556;
+    border: 0;
+    border-radius: 4.6cqw;
+    transition: none;
+  }
+  .link:hover .cover img,
+  .link:hover .device {
     translate: 0 -6px;
+  }
+  .link:hover .device img {
+    translate: none;
   }
 
   .body {
@@ -184,6 +230,7 @@ const shown = stack.slice(0, 4);
 
   @media (prefers-reduced-motion: reduce) {
     .link,
+    .device,
     .cover img,
     .cta :global(svg) {
       transition: none;

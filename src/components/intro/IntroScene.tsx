@@ -24,11 +24,9 @@ type Props = {
   onComplete?: () => void;
 };
 
-const INK = "#0A0A0A";
-const PAPER = "#fffef5";
 const FLOOR_SHADOW = "rgba(10, 10, 10, 0.10)";
 
-const fall = [0.55, 0, 1, 0.45] as const;
+const fall = [0.33, 0, 0.67, 0.33] as const;
 const spread = [0.22, 1, 0.36, 1] as const;
 
 const crown = [
@@ -43,6 +41,7 @@ const crown = [
 const SEEN_KEY = "intro-seen";
 
 function introAlreadySeen() {
+  if (document.body.dataset.internalNavigation) return true;
   try {
     const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
     const seen = sessionStorage.getItem(SEEN_KEY) === "1";
@@ -75,20 +74,16 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
         return;
       }
       if (reduce) {
-        animate("[data-fill]", { scale: 1 }, { duration: 0 });
         animate("[data-drop]", { opacity: 0 }, { duration: 0 });
         animate("[data-hero]", { opacity: 1 }, { duration: 0 });
         onComplete?.();
         return;
       }
 
-      await new Promise((r) => setTimeout(r, 800));
-      if (cancelled) return;
-
       await animate(
         "[data-drop]",
-        { y: ["-60vh", "0vh"], scaleY: [1, 1.25], scaleX: [1, 0.85], opacity: [1, 1] },
-        { duration: 0.7, ease: fall },
+        { y: ["-51vh", "0vh"], scaleY: [1, 1.25], scaleX: [1, 0.85], opacity: [1, 1] },
+        { duration: 1, ease: fall },
       );
       if (cancelled) return;
 
@@ -114,16 +109,11 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
         );
       });
 
+      animate("[data-sky]", { opacity: 0 }, { duration: 0.4, ease: "easeOut" });
       animate(
         "[data-ring]",
         { scale: [0, 1], opacity: [1, 0] },
         { duration: 1.1, ease: spread },
-      );
-
-      animate(
-        "[data-fill]",
-        { scale: [0, 1] },
-        { duration: 0.7, ease: spread, delay: 0.04 },
       );
 
       await new Promise((r) => setTimeout(r, 280));
@@ -139,25 +129,8 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
   }, []);
 
   return (
-    <div
-      ref={scope}
-      className="absolute inset-0 overflow-hidden"
-      style={{ background: INK }}
-    >
-      <div
-        data-fill
-        aria-hidden
-        className="absolute top-1/2 left-1/2 rounded-full"
-        style={{
-          width: "300vmax",
-          height: "300vmax",
-          marginLeft: "-150vmax",
-          marginTop: "-150vmax",
-          background: PAPER,
-          transform: skip ? "none" : "scale(0)",
-        }}
-      />
-
+    <div ref={scope} className="absolute inset-0 overflow-hidden">
+      {!skip && <div data-sky aria-hidden className="absolute inset-0 bg-[#99e5ff] motion-reduce:hidden" />}
       <div
         data-ring
         aria-hidden
@@ -167,7 +140,7 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
           height: "320vmax",
           marginLeft: "-160vmax",
           marginTop: "-160vmax",
-          border: `2px solid ${PAPER}`,
+          border: "2px solid var(--lime)",
           transform: "scale(0)",
           opacity: 0,
         }}
@@ -184,7 +157,7 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
               height: c.s,
               left: -c.s / 2,
               top: -c.s / 2,
-              background: PAPER,
+              background: "var(--lime)",
               opacity: 0,
             }}
           />
@@ -193,14 +166,14 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
         <svg
           data-drop
           viewBox="0 0 20 28"
-          width="22"
-          height="31"
+          width="40"
+          height="56"
           className="absolute"
-          style={{ left: -11, top: -31, transformOrigin: "50% 100%", opacity: 0 }}
+          style={{ left: -20, top: -56, transformOrigin: "50% 100%", opacity: 0 }}
         >
           <path
             d="M10 0C10 0 20 12.5 20 18a10 10 0 0 1-20 0C0 12.5 10 0 10 0Z"
-            fill={PAPER}
+            fill="var(--lime)"
           />
         </svg>
       </div>

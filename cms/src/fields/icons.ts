@@ -2,6 +2,7 @@ export const ICON_NAMES = [
   'AppWindowMac',
   'PanelsTopLeft',
   'Smartphone',
+  'Monitor',
   'Layers',
   'Gamepad2',
   'Bot',

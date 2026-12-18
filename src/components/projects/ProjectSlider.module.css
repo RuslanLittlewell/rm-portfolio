@@ -53,6 +53,30 @@
   object-fit: cover;
   object-position: top;
 }
+.phoneSlide { container-type: inline-size; }
+.phone {
+  padding: 4.5cqw;
+  border: 2px solid var(--ink);
+  border-radius: 15cqw;
+  background: #161616;
+  box-shadow: inset 0 0 0 1.2cqw #2c2c2c, 5px 6px var(--ink);
+  overflow: visible;
+}
+.phone img { border-radius: 10.5cqw; }
+.phone::before {
+  content: "";
+  position: absolute;
+  top: 7cqw;
+  left: 50%;
+  z-index: 1;
+  width: 29cqw;
+  height: 8.4cqw;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #101010;
+}
+.phone .zoom { right: calc(4.5cqw + 10px); bottom: calc(4.5cqw + 10px); }
+
 .zoom {
   position: absolute;
   right: 10px;
