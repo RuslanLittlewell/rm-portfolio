@@ -57,8 +57,9 @@ export const home = {
     { label: 'Work History', icon: 'BriefcaseBusiness', color: '#b2edc5' },
     { label: 'Certifications', icon: 'Award', color: '#ffedaa' },
   ] satisfies { label: string; icon: IconName; color: string }[],
-  metaTitle: 'Ruslan — Portfolio',
-  metaDescription: 'Web and mobile projects by Ruslan.',
+  metaTitle: 'Ruslan Matusevich - Portfolio',
+  metaDescription:
+    'Senior frontend engineer with 8+ years of experience. I build real-time, data-heavy web apps with React, TypeScript and Next.js. Open to remote roles.',
 }
 
 const range = (dir: string, count: number, ext: string) =>
@@ -408,7 +409,7 @@ export const projects: SeedProject[] = [
   {
     title: 'Spin Tower Defence',
     slug: 'spintd',
-    categories: ['games'],
+    categories: ['games', 'mobile-apps'],
     order: 7,
     badge: 'Still in development',
     description:
@@ -449,7 +450,23 @@ export const projects: SeedProject[] = [
       s('TestFlight', 'appstore', '#0d96f6', '#ffffff'),
     ],
     showcase: 'gallery',
-    gallery: range('SpinTD', 14, 'jpg'),
+    gallery: [
+      'menu',
+      'battle',
+      'dragon',
+      'fireball',
+      'final-wave',
+      'arena',
+      'build',
+      'guide',
+      'upgrade',
+      'shop',
+      'boosts',
+      'backpack',
+      'hero-gear',
+      'victory',
+      'chest',
+    ].map((name) => `src/assets/SpinTD/${name}.jpg`),
     theme: {
       backgroundType: 'css',
       background: 'linear-gradient(to bottom right, #1d4f7a, #3f8f4e, #e0a24a)',
@@ -961,6 +978,71 @@ export const projects: SeedProject[] = [
       background: 'linear-gradient(to bottom right, #160b10, #4a0f22, #dd0031)',
       titleColor: '#ffffff',
       panelBackground: 'rgba(22, 11, 16, 0.6)',
+    },
+  },
+  {
+    title: 'BalaganBI Landing',
+    slug: 'balaganbi-landing',
+    categories: ['web-sites'],
+    order: 21,
+    description:
+      'Landing page for BalaganBI, an analytics and project platform for ad agencies. Live illustrations show the product at work, and a short demo form sends leads straight to the CRM.',
+    responsibilitiesTitle: 'What I built',
+    responsibilities: [
+      'Built the page from a design layout as a static Astro site',
+      'Opening drawing that lights up as the visitor scrolls',
+      'Animated product scenes: KPI, dashboard, tasks, calls, CRM funnel and reports',
+      'Four-step demo form in a native dialog, connected to the CRM',
+      'Illustrations rendered from typed data instead of exported markup',
+      'Header that takes its colours from the section below it',
+      'Privacy policy and Google user data disclosures, readable without scripts',
+      'Vitest checks for the pages, metadata, motion and security policy',
+    ],
+    groups: [
+      {
+        title: 'SEO',
+        items: [
+          'Canonical URL, title and description on every indexable page',
+          'JSON-LD @graph: Organization, WebSite, WebPage and WebApplication',
+          'Open Graph and Twitter card tags with a 1200 × 630 preview image',
+          'sitemap.xml and robots.txt generated at build time, the 404 page is kept out of the index',
+          'llms.txt describes the product for AI assistants',
+          'All content is in the HTML before any script runs',
+        ],
+      },
+      {
+        title: 'Web Vitals',
+        items: [
+          'Static HTML with under 30 KB of JavaScript in total and no UI framework',
+          'Each illustration runs only while it is on screen and the tab is visible',
+          'prefers-reduced-motion shows every scene in its finished state',
+          'Self-hosted fonts, preloaded for the first screen',
+          'Photos ship as optimized WebP',
+          'LCP, CLS, INP, FCP and TTFB are measured with web-vitals',
+        ],
+      },
+    ],
+    stack: [
+      s('Astro', 'astro', '#1f2937', '#ff5d01'),
+      s('TypeScript', 'typescript', '#3178c6', '#ffffff'),
+      s('Scoped CSS', 'css', '#663399', '#ffffff'),
+      s('SVG', 'svg', '#ffb13b', '#111111'),
+      s('Vitest', 'vitest', '#6e9f18', '#ffffff'),
+      s('Lucide', 'lucide', '#f56565', '#ffffff'),
+      s('Schema.org', 'schemadotorg', '#ffffff', '#111111', 'https://cdn.jsdelivr.net/npm/lucide-static/icons/braces.svg'),
+    ],
+    showcase: 'video',
+    video: {
+      src: 'cms/src/seed/files/balagan-site.webm',
+      alt: 'Screen recording of the BalaganBI landing page',
+    },
+    poster: 'cms/src/seed/files/balagan-site.jpg',
+    siteUrl: 'bi.balagan.pro',
+    theme: {
+      backgroundType: 'css',
+      background: 'linear-gradient(to bottom right, #141210, #17432c, #2bd67b)',
+      titleColor: '#ffffff',
+      panelBackground: 'rgba(20, 18, 16, 0.55)',
     },
   },
 ]

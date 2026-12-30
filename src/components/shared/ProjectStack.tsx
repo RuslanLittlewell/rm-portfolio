@@ -40,13 +40,13 @@ type ProjectStackProps = {
 
 const frame = {
   glass: "rounded-3xl border border-white/15 bg-black/10",
-  paper: "rounded-2xl border-2 border-[#101010] bg-white shadow-[6px_7px_#101010]",
+  paper: "rounded-2xl border-2 border-(--line) bg-(--surface) shadow-[6px_7px_var(--shadow)]",
 };
 const resetButton = {
   glass:
     "rounded-xl border border-white/20 bg-black/20 text-white/80 hover:bg-black/30 hover:text-white focus-visible:ring-white",
   paper:
-    "rounded-full border-2 border-[#101010] bg-white text-[#101010] shadow-[1px_2px_#101010] hover:bg-[#dcfc39] focus-visible:ring-[#101010]",
+    "rounded-full border-2 border-(--line) bg-(--surface) text-(--ink) shadow-[1px_2px_var(--shadow)] hover:bg-(--accent) hover:text-(--on-accent) focus-visible:ring-(--ink)",
 };
 
 export function ProjectStack({ items, height = 240, variant = "glass" }: ProjectStackProps) {

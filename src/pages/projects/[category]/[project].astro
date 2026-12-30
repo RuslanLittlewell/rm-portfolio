@@ -172,15 +172,16 @@ const siteHref = p.siteUrl ? (/^https?:/.test(p.siteUrl) ? p.siteUrl : `https://
     letter-spacing: -0.055em;
   }
   h1 span {
-    background: linear-gradient(transparent 68%, #dcfc39 68% 92%, transparent 92%);
+    background: var(--marker) 0 89.47% / 100% 24% no-repeat;
     padding-right: 0.06em;
   }
   .badge {
     margin-bottom: 0.6em;
     padding: 3px 11px;
-    border: 1.5px solid #101010;
+    border: 1.5px solid var(--on-accent);
     border-radius: 999px;
-    background: #ffedaa;
+    background: var(--badge);
+    color: var(--on-accent);
     font-size: 14px;
     font-weight: 600;
   }
@@ -189,7 +190,7 @@ const siteHref = p.siteUrl ? (/^https?:/.test(p.siteUrl) ? p.siteUrl : `https://
     margin: 0;
     font-size: clamp(18px, 1.6vw, 22px);
     line-height: 1.45;
-    color: #2b2b27;
+    color: var(--ink-lead);
   }
   .meta {
     display: flex;
@@ -199,24 +200,25 @@ const siteHref = p.siteUrl ? (/^https?:/.test(p.siteUrl) ? p.siteUrl : `https://
   }
   .chip {
     padding: 5px 13px;
-    border: 2px solid #101010;
+    border: 2px solid var(--line);
     border-radius: 999px;
-    background: white;
+    background: var(--surface);
     font-size: 14px;
     font-weight: 600;
   }
   .chip:hover {
-    background: #f3f1e4;
+    background: var(--surface-hover);
   }
   .visit {
     display: inline-flex;
     align-items: center;
     gap: 0.35em;
     padding: 5px 14px;
-    border: 2px solid #101010;
+    border: 2px solid var(--line);
     border-radius: 999px;
-    background: #dcfc39;
-    box-shadow: 2px 3px #101010;
+    background: var(--accent-fill);
+    box-shadow: 2px 3px var(--shadow);
+    color: var(--on-accent);
     font-size: 14px;
     font-weight: 700;
   }
@@ -247,9 +249,9 @@ const siteHref = p.siteUrl ? (/^https?:/.test(p.siteUrl) ? p.siteUrl : `https://
     align-items: flex-start;
     gap: 14px;
     padding: 14px 16px;
-    border: 2px solid #101010;
+    border: 2px solid var(--line);
     border-radius: 12px;
-    background: white;
+    background: var(--surface);
     font-size: 16px;
     line-height: 1.45;
   }
@@ -257,9 +259,10 @@ const siteHref = p.siteUrl ? (/^https?:/.test(p.siteUrl) ? p.siteUrl : `https://
     flex: none;
     min-width: 2.4em;
     padding: 1px 0;
-    border: 1.5px solid #101010;
+    border: 1.5px solid var(--on-accent);
     border-radius: 6px;
-    background: #dcfc39;
+    background: var(--accent-fill);
+    color: var(--on-accent);
     font-size: 13px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -274,10 +277,10 @@ const siteHref = p.siteUrl ? (/^https?:/.test(p.siteUrl) ? p.siteUrl : `https://
   }
   .group {
     padding: 20px 22px;
-    border: 2px solid #101010;
+    border: 2px solid var(--line);
     border-radius: 16px;
-    background: white;
-    box-shadow: 5px 6px #101010;
+    background: var(--surface);
+    box-shadow: 5px 6px var(--shadow);
   }
   h3 {
     margin: 0 0 12px;
@@ -305,7 +308,7 @@ const siteHref = p.siteUrl ? (/^https?:/.test(p.siteUrl) ? p.siteUrl : `https://
     width: 7px;
     height: 7px;
     border-radius: 2px;
-    background: #101010;
+    background: var(--ink);
   }
 
   .stack-head {
@@ -317,7 +320,7 @@ const siteHref = p.siteUrl ? (/^https?:/.test(p.siteUrl) ? p.siteUrl : `https://
   }
   .stack-head p {
     margin: 0 0 20px;
-    color: #6a6a63;
+    color: var(--muted);
     font-size: 15px;
   }
 
@@ -327,27 +330,31 @@ const siteHref = p.siteUrl ? (/^https?:/.test(p.siteUrl) ? p.siteUrl : `https://
     gap: 16px;
     margin-top: clamp(48px, 7vw, 88px);
     padding-top: 28px;
-    border-top: 2px solid #101010;
+    border-top: 2px solid var(--line);
   }
   .pager a {
     display: grid;
     gap: 4px;
     padding: 16px 18px;
-    border: 2px solid #101010;
+    border: 2px solid var(--line);
     border-radius: 12px;
-    background: white;
-    box-shadow: 3px 4px #101010;
+    background: var(--surface);
+    box-shadow: 3px 4px var(--shadow);
   }
   .pager a:hover {
-    background: #dcfc39;
+    background: var(--accent-fill);
+    color: var(--on-accent);
   }
   .pager .next {
     grid-column: 2;
     text-align: right;
   }
   .pager span {
-    color: #6a6a63;
+    color: var(--muted);
     font-size: 14px;
+  }
+  .pager a:hover span {
+    color: var(--on-accent-muted);
   }
   .pager strong {
     font-size: 20px;

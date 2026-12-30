@@ -1,9 +1,10 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type PointerEvent } from "react";
 import { useAnimate } from "motion/react";
 import Presenter, { type Side } from "./Presenter";
 
 import { ArrowUpRight } from "lucide-react";
 import CategoryWheel, { cursorSide, type WheelItem } from "./CategoryWheel";
+import ThemeToggle from "../shared/ThemeToggle";
 import ProfileModal, { type ModalKind, type OpenModal, type ProfileContent } from "./ProfileModal";
 import s from "./Portfolio.module.css";
 
@@ -24,8 +25,6 @@ type Props = {
   onComplete?: () => void;
 };
 
-const FLOOR_SHADOW = "rgba(10, 10, 10, 0.10)";
-
 const fall = [0.33, 0, 0.67, 0.33] as const;
 const spread = [0.22, 1, 0.36, 1] as const;
 
@@ -37,6 +36,9 @@ const crown = [
   { a: -50, d: 92, s: 6 },
   { a: -20, d: 74, s: 8 },
 ];
+
+/** How long the arm stays up after a touch turns a wheel, ms. */
+const TOUCH_HOLD = 1400;
 
 const SEEN_KEY = "intro-seen";
 
@@ -130,7 +132,7 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
 
   return (
     <div ref={scope} className="absolute inset-0 overflow-hidden">
-      {!skip && <div data-sky aria-hidden className="absolute inset-0 bg-[#99e5ff] motion-reduce:hidden" />}
+      {!skip && <div data-sky aria-hidden className="absolute inset-0 bg-(--sky) motion-reduce:hidden" />}
       <div
         data-ring
         aria-hidden
@@ -140,7 +142,7 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
           height: "320vmax",
           marginLeft: "-160vmax",
           marginTop: "-160vmax",
-          border: "2px solid var(--lime)",
+          border: "2px solid var(--accent)",
           transform: "scale(0)",
           opacity: 0,
         }}
@@ -157,7 +159,7 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
               height: c.s,
               left: -c.s / 2,
               top: -c.s / 2,
-              background: "var(--lime)",
+              background: "var(--accent)",
               opacity: 0,
             }}
           />
@@ -173,7 +175,7 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
         >
           <path
             d="M10 0C10 0 20 12.5 20 18a10 10 0 0 1-20 0C0 12.5 10 0 10 0Z"
-            fill="var(--lime)"
+            fill="var(--accent)"
           />
         </svg>
       </div>
@@ -191,7 +193,7 @@ function Scene({ side, skip, content, characterAlt, onComplete }: Props & { side
             width: "40%",
             height: "4%",
             marginLeft: "-20%",
-            background: FLOOR_SHADOW,
+            background: "var(--floor)",
           }}
         />
         <div className={s.intro}>
@@ -212,26 +214,49 @@ export default function IntroScene(props: Props) {
   const [done, setDone] = useState(skip);
   const [side, setSide] = useState<Side>(null);
   const [modal, setModal] = useState<OpenModal | null>(null);
-  const track = (next: Side) => setSide(modal ? null : next);
+  const touch = useRef(false);
+  const lowering = useRef(0);
+
+  const track = (next: Side) => {
+    touch.current = false;
+    clearTimeout(lowering.current);
+    setSide(modal ? null : next);
+  };
+  const release = (event: PointerEvent) => {
+    if (event.pointerType !== "touch") track(null);
+  };
+  // A finger leaves no cursor to follow, so the turn itself raises the arm for a moment.
+  const pointAtTurn = (turned: Side) => {
+    if (!touch.current) return;
+    clearTimeout(lowering.current);
+    setSide(turned);
+    lowering.current = window.setTimeout(() => setSide(null), TOUCH_HOLD);
+  };
 
   useEffect(() => {
     const reset = () => setSide(null);
     window.addEventListener("blur", reset);
-    return () => window.removeEventListener("blur", reset);
+    return () => {
+      window.removeEventListener("blur", reset);
+      clearTimeout(lowering.current);
+    };
   }, []);
 
   return (
     <section
       className={s.scene}
       aria-label="Intro"
+      onPointerDownCapture={(event) => {
+        touch.current = event.pointerType === "touch";
+      }}
       onPointerMove={(event) => {
         if (event.pointerType !== "touch") track(cursorSide(event.clientX));
       }}
       onWheelCapture={(event) => {
         if (!event.ctrlKey) track(cursorSide(event.clientX));
       }}
-      onPointerLeave={() => setSide(null)}
-      onPointerCancel={() => setSide(null)}
+      onPointerLeave={release}
+      onPointerCancel={release}
     >
       <Scene
         {...props}
@@ -250,6 +275,7 @@ export default function IntroScene(props: Props) {
                 {link.label} <ArrowUpRight />
               </a>
             ))}
+            <ThemeToggle />
           </header>
           <svg className={s.spark} viewBox="0 0 64 64" aria-hidden>
             <path d="M32 2Q36 27 62 32Q36 37 32 62Q27 37 2 32Q27 27 32 2Z" />
@@ -263,8 +289,9 @@ export default function IntroScene(props: Props) {
               item.modal &&
               setModal({ kind: item.modal as ModalKind, title: item.label, icon: item.icon, color: item.color })
             }
+            onTurn={pointAtTurn}
           />
-          <CategoryWheel activeSide={side} side="right" items={props.content.categories} label="Project categories" />
+          <CategoryWheel activeSide={side} side="right" items={props.content.categories} label="Project categories" onTurn={pointAtTurn} />
           <ProfileModal open={modal} profile={props.content.details} onClose={() => setModal(null)} />
         </div>
       )}

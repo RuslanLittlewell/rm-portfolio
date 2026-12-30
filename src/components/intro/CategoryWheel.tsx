@@ -3,6 +3,7 @@ import { navigate } from "astro:transitions/client";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowUp, ArrowUpRight, Mouse } from "lucide-react";
 import { iconFor } from "../../lib/icons";
+import { toneVars } from "../../lib/tone";
 import s from "./Portfolio.module.css";
 
 export type WheelItem = {
@@ -29,21 +30,25 @@ type WheelProps = {
   items: WheelItem[];
   label: string;
   onOpen?: (item: WheelItem) => void;
+  onTurn?: (side: "left" | "right") => void;
 };
 
-export default function CategoryWheel({ side, activeSide, items, label, onOpen }: WheelProps) {
+export default function CategoryWheel({ side, activeSide, items, label, onOpen, onTurn }: WheelProps) {
   const left = side === "left";
   const categories = items;
   const wrap = (index: number) => ((index % categories.length) + categories.length) % categories.length;
   const [position, setPosition] = useState(0);
   const reduce = useReducedMotion();
   const wheel = useRef<HTMLDivElement>(null);
+  const turn = (step: number) => {
+    setPosition(p => p + step);
+    onTurn?.(side);
+  };
 
   useEffect(() => {
     const scene = wheel.current!.closest("section")!;
 
     let last = 0, switched = 0, distance = 0;
-    const move = (step: number) => setPosition(p => p + step);
     function scroll(e: WheelEvent) {
       if (cursorSide(e.clientX) !== side || e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();
@@ -55,7 +60,7 @@ export default function CategoryWheel({ side, activeSide, items, label, onOpen }
       if (pause < 140 && Math.abs(e.deltaY) < 4 && now - switched < 850) return;
       distance += e.deltaY * (e.deltaMode ? 30 : 1);
       if (Math.abs(distance) < 24) return;
-      move(Math.sign(distance));
+      turn(Math.sign(distance));
       distance = 0;
       switched = now;
     }
@@ -70,7 +75,7 @@ export default function CategoryWheel({ side, activeSide, items, label, onOpen }
       const delta = start - e.clientY;
       start = null;
       swiped = Math.abs(delta) > 28;
-      if (swiped) move(Math.sign(delta));
+      if (swiped) turn(Math.sign(delta));
     }
     function suppressSwipeClick(e: MouseEvent) {
       if (!swiped || !e.detail) return;
@@ -85,7 +90,7 @@ export default function CategoryWheel({ side, activeSide, items, label, onOpen }
       const selected = activeSide ?? scene.querySelector<HTMLElement>("[data-wheel]:focus-within")?.dataset.wheel;
       if (selected !== side) return;
       e.preventDefault();
-      move(e.key === "ArrowDown" ? 1 : -1);
+      turn(e.key === "ArrowDown" ? 1 : -1);
     }
     scene.addEventListener("click", suppressSwipeClick, true);
     scene.addEventListener("wheel", scroll, { passive: false });
@@ -121,7 +126,7 @@ export default function CategoryWheel({ side, activeSide, items, label, onOpen }
               aria-pressed={!depth}
               aria-haspopup={!depth && modal ? "dialog" : undefined}
               onClick={() => {
-                if (depth || !opens) return setPosition(index);
+                if (depth || !opens) return turn(offset);
                 if (href) open(href);
                 else onOpen?.(item);
               }}
@@ -136,7 +141,7 @@ export default function CategoryWheel({ side, activeSide, items, label, onOpen }
               exit={{ opacity: 0, scale: 0.55 }}
               transition={{ duration: reduce ? 0 : 0.36, ease: [0.22, 0.7, 0.25, 1] }}
             >
-              <span className={s.tile} style={{ background: color }}><Icon strokeWidth={1.7} /></span>
+              <span className={`${s.tile} tone`} style={toneVars(color)}><Icon strokeWidth={1.7} /></span>
               {name}
               {!depth && opens && <ArrowUpRight className={s.go} aria-hidden />}
             </motion.button>
@@ -144,9 +149,9 @@ export default function CategoryWheel({ side, activeSide, items, label, onOpen }
         })}
       </AnimatePresence>
       <div className={s.controls}>
-        <button aria-label="Previous category" onClick={() => setPosition(p => p - 1)}><ArrowUp /></button>
+        <button aria-label="Previous category" onClick={() => turn(-1)}><ArrowUp /></button>
         <span><Mouse size={16}/> Scroll</span>
-        <button aria-label="Next category" onClick={() => setPosition(p => p + 1)}><ArrowDown /></button>
+        <button aria-label="Next category" onClick={() => turn(1)}><ArrowDown /></button>
       </div>
     </div>
   );

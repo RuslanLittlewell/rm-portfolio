@@ -1,12 +1,10 @@
 import { getImage } from "astro:assets";
 import { cmsFileUrl, idOf, mediaUrl, populated, withBase, type Category, type Media, type Project } from "./cms";
 
-const AURORA = "linear-gradient(135deg, #6fcbff 0%, #c7b5ff 48%, #ffb8df 100%)";
-
 export function projectBackground(project: Project) {
   const theme = project.theme ?? {};
-  if (theme.backgroundType === "aurora") return AURORA;
-  return theme.background || "#e9e7dc";
+  if (theme.backgroundType === "aurora") return "var(--aurora)";
+  return theme.background || "var(--cover)";
 }
 
 export const projectHref = (category: Category, project: Project) =>

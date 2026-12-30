@@ -42,7 +42,7 @@ export default function Presenter({ side, alt }: { side: Side; alt?: string }) {
     <motion.svg
       style={{ "--gesture": gesture } as MotionStyle}
       viewBox="-326 18 1300 1500"
-      className="relative block h-full w-full"
+      className={`relative block h-full w-full ${styles.figure}`}
       role={alt ? "img" : undefined}
       aria-label={alt}
       aria-hidden={!alt}

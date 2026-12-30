@@ -40,9 +40,106 @@
 
 :root[data-theme="paper"] {
   color-scheme: light;
-  background: #fffef5;
-  color: #101010;
+  --page: #fffef5;
+  --surface: white;
+  --surface-hover: #f3f1e4;
+  --ink: #101010;
+  --ink-lead: #2b2b27;
+  --ink-soft: #3d3d38;
+  --muted-strong: #55554f;
+  --muted: #6a6a63;
+  --line: #101010;
+  --hairline: rgb(16 16 16 / 0.15);
+  --shadow: #101010;
+  --backdrop: rgb(16 16 16 / 0.42);
+  --accent: #dcfc39;
+  --accent-fill: #dcfc39;
+  --on-accent: #101010;
+  --on-accent-muted: #6a6a63;
+  --marker: linear-gradient(#dcfc39, #dcfc39);
+  --badge: #ffedaa;
+  --spark: #ffb8df;
+  --sky: #99e5ff;
+  --floor: rgb(10 10 10 / 0.1);
+  --rim: none;
+  --aurora: linear-gradient(135deg, #6fcbff 0%, #c7b5ff 48%, #ffb8df 100%);
+  --cover: #e9e7dc;
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --page: #151628;
+  --surface: #2d2956;
+  --surface-hover: #3a3570;
+  --ink: #f1efff;
+  --ink-lead: #d9d5f5;
+  --ink-soft: #c9c4ec;
+  --muted-strong: #b3add9;
+  --muted: #a59fd0;
+  --line: #544d9a;
+  --hairline: rgb(241 239 255 / 0.16);
+  --shadow: #0a0a16;
+  --backdrop: rgb(10 10 22 / 0.66);
+  --accent: #ff7f23;
+  --accent-fill: linear-gradient(90deg, #ff1684, #ff5c36 60%, #ff7f23);
+  --on-accent: #151628;
+  --on-accent-muted: #151628;
+  --marker: linear-gradient(90deg, #ff1684, #ff1b48 30%, #ff7f23 65%, #20abcb);
+  --badge: #20abcb;
+  --spark: #f17f37;
+  --sky: #2d2956;
+  --floor: rgb(84 77 154 / 0.45);
+  --rim: drop-shadow(0 0 1px #a59fd0);
+  --aurora: linear-gradient(135deg, #20abcb 0%, #ff7f23 45%, #ff1b48 72%, #ff1684 100%);
+  --cover: #3a3570;
+}
+
+:root[data-theme="paper"],
+:root[data-theme="night"] {
+  background: var(--page);
+  color: var(--ink);
   font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+
+  to {
+    clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y));
+  }
+}
+
+/* Astro names the root transition itself; take the default name back while the theme changes. */
+:root[data-theme-reveal] {
+  view-transition-name: root;
+}
+
+:root[data-theme-reveal]::view-transition-old(root),
+:root[data-theme-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The dark page always moves: it grows out of the button and shrinks back into it. */
+:root[data-theme-reveal="night"]::view-transition-new(root) {
+  animation: theme-reveal 750ms cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+:root[data-theme-reveal="paper"]::view-transition-old(root) {
+  z-index: 1;
+  animation: theme-reveal 750ms cubic-bezier(0.8, 0, 0.5, 1) reverse both;
+}
+
+/* Tile colours come from the CMS, so both versions are passed in as inline variables. */
+.tone {
+  background: var(--tone);
+}
+
+:root[data-theme="night"] .tone {
+  background: var(--tone-night);
+  color: var(--on-accent);
 }
 
 :root {
