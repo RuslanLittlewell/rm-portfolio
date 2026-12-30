@@ -1,3 +1,6 @@
+/* The clothes are nearly black; on the dark page a thin rim keeps the outline readable. */
+.figure { filter: var(--rim); }
+
 [data-arm="left"] .elbow {
   --lift: max(0, -1 * var(--gesture, 0));
 }

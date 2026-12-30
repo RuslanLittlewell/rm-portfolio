@@ -1,4 +1,6 @@
 ---
+import ThemeToggle from "../shared/ThemeToggle";
+
 interface Props {
   trail: { label: string; href: string }[];
   current: string;
@@ -27,6 +29,7 @@ const back = trail.at(-1);
     }
     <li aria-current="page">{current}</li>
   </ol>
+  <div class="toggle"><ThemeToggle /></div>
 </nav>
 
 <style>
@@ -41,16 +44,17 @@ const back = trail.at(-1);
     align-items: center;
     gap: 0.5em;
     padding: 0.55em 1.1em;
-    border: 2px solid #101010;
+    border: 2px solid var(--line);
     border-radius: 8px;
-    background: #dcfc39;
-    box-shadow: 3px 4px #101010;
+    background: var(--accent-fill);
+    box-shadow: 3px 4px var(--shadow);
+    color: var(--on-accent);
     font-size: 15px;
     font-weight: 700;
   }
   .back:hover {
     translate: 0 -1px;
-    box-shadow: 4px 5px #101010;
+    box-shadow: 4px 5px var(--shadow);
   }
   ol {
     display: flex;
@@ -60,18 +64,21 @@ const back = trail.at(-1);
     padding: 0;
     list-style: none;
     font-size: 15px;
-    color: #6a6a63;
+    color: var(--muted);
   }
   li + li::before {
     content: "/";
     margin-right: 6px;
   }
+  .toggle {
+    margin: -2px 0 -2px auto;
+  }
   ol a:hover {
-    color: #101010;
+    color: var(--ink);
     text-decoration: underline;
   }
   [aria-current="page"] {
-    color: #101010;
+    color: var(--ink);
     font-weight: 600;
   }
   @media (max-width: 640px) {

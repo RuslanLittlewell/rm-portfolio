@@ -77,10 +77,10 @@ const shown = stack.slice(0, 4);
     display: flex;
     flex-direction: column;
     height: 100%;
-    border: 2px solid #101010;
+    border: 2px solid var(--line);
     border-radius: 16px;
-    background: white;
-    box-shadow: 5px 6px #101010;
+    background: var(--surface);
+    box-shadow: 5px 6px var(--shadow);
     overflow: hidden;
     transition:
       translate 0.2s ease,
@@ -89,10 +89,10 @@ const shown = stack.slice(0, 4);
   .link:hover,
   .link:focus-visible {
     translate: -2px -3px;
-    box-shadow: 8px 9px #101010;
+    box-shadow: 8px 9px var(--shadow);
   }
   .link:focus-visible {
-    outline: 3px solid #dcfc39;
+    outline: 3px solid var(--accent);
     outline-offset: 3px;
   }
 
@@ -100,7 +100,7 @@ const shown = stack.slice(0, 4);
     position: relative;
     aspect-ratio: 16 / 10;
     padding: 22px 22px 0;
-    border-bottom: 2px solid #101010;
+    border-bottom: 2px solid var(--line);
     overflow: hidden;
   }
   .cover img {
@@ -176,15 +176,16 @@ const shown = stack.slice(0, 4);
   }
   .badge {
     padding: 2px 9px;
-    border: 1.5px solid #101010;
+    border: 1.5px solid var(--on-accent);
     border-radius: 999px;
-    background: #ffedaa;
+    background: var(--badge);
+    color: var(--on-accent);
     font-size: 12px;
     font-weight: 600;
   }
   .summary {
     margin: 0;
-    color: #3d3d38;
+    color: var(--ink-soft);
     font-size: 15px;
     line-height: 1.5;
     display: -webkit-box;
@@ -202,7 +203,7 @@ const shown = stack.slice(0, 4);
   .tags li {
     list-style: none;
     padding: 2px 9px;
-    border: 1.5px solid #101010;
+    border: 1.5px solid var(--line);
     border-radius: 999px;
     font-size: 12.5px;
     font-weight: 600;

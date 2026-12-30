@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Download, ExternalLink, X } from "lucide-react";
 import { iconFor } from "../../lib/icons";
+import { toneVars } from "../../lib/tone";
 import s from "./ProfileModal.module.css";
 
 export type ProfileContent = {
@@ -206,7 +207,7 @@ export default function ProfileModal({ open, profile, onClose }: Props) {
       {open && Icon && (
         <div className={s.panel}>
           <header className={s.head}>
-            <span className={s.tile} style={{ background: open.color }}>
+            <span className={`${s.tile} tone`} style={toneVars(open.color)}>
               <Icon strokeWidth={1.7} aria-hidden />
             </span>
             <h2 id="profile-modal-title">{open.title}</h2>

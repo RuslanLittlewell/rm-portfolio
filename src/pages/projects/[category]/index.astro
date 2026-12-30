@@ -4,6 +4,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import TopBar from "../../../components/projects/TopBar.astro";
 import ProjectCard from "../../../components/projects/ProjectCard.astro";
 import { iconFor } from "../../../lib/icons";
+import { toneVars } from "../../../lib/tone";
 import { getCategories, getHome, getProjects, withBase } from "../../../lib/cms";
 import {
   coverMedia,
@@ -45,7 +46,7 @@ const cards = await Promise.all(
     <TopBar trail={[{ label: "Home", href: withBase("/") }]} current={category.name} />
 
     <header class="hero">
-      <span class="tile" style={{ background: category.color }}>
+      <span class="tile tone" style={toneVars(category.color)}>
         <Icon strokeWidth={1.7} aria-hidden="true" />
       </span>
       <div>
@@ -101,9 +102,9 @@ const cards = await Promise.all(
     place-items: center;
     width: clamp(64px, 8vw, 96px);
     aspect-ratio: 1;
-    border: 2px solid #101010;
+    border: 2px solid var(--line);
     border-radius: 14px;
-    box-shadow: 4px 5px #101010;
+    box-shadow: 4px 5px var(--shadow);
   }
   .tile :global(svg) {
     width: 56%;
@@ -116,7 +117,7 @@ const cards = await Promise.all(
   }
   .count {
     margin: 10px 0 0;
-    color: #6a6a63;
+    color: var(--muted);
     font-size: 17px;
   }
 
@@ -128,18 +129,19 @@ const cards = await Promise.all(
   }
   .cats a {
     padding: 6px 14px;
-    border: 2px solid #101010;
+    border: 2px solid var(--line);
     border-radius: 999px;
-    background: white;
+    background: var(--surface);
     font-size: 15px;
     font-weight: 600;
   }
   .cats a:hover {
-    background: #f3f1e4;
+    background: var(--surface-hover);
   }
   .cats a[aria-current="page"] {
-    background: #dcfc39;
-    box-shadow: 2px 3px #101010;
+    background: var(--accent-fill);
+    box-shadow: 2px 3px var(--shadow);
+    color: var(--on-accent);
   }
 
   .grid {
@@ -155,7 +157,7 @@ const cards = await Promise.all(
     justify-items: start;
     gap: 16px;
     padding: 32px;
-    border: 2px dashed #101010;
+    border: 2px dashed var(--line);
     border-radius: 16px;
     font-size: 18px;
   }

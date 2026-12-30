@@ -1,0 +1,32 @@
+.toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 2px 3px var(--shadow);
+  color: var(--ink);
+  cursor: pointer;
+}
+.toggle:hover {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+.toggle:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.toggle svg {
+  width: 20px;
+  height: 20px;
+}
+.toPaper,
+:global(:root[data-theme="night"]) .toNight {
+  display: none;
+}
+:global(:root[data-theme="night"]) .toPaper {
+  display: block;
+}

@@ -1,10 +1,9 @@
 .scene {
-  --lime: #dcfc39;
   --gutter: 6vw;
   position: relative;
   height: 100dvh;
   overflow: hidden;
-  color: #101010;
+  color: var(--ink);
   font-family: "Helvetica Neue", Arial, sans-serif;
   touch-action: pan-x pinch-zoom;
   user-select: none;
@@ -39,13 +38,12 @@
 }
 .header svg { width: 1.1em; height: 1.1em; }
 .contact, .row, .controls button {
-  background: white;
-  border: 2px solid #101010;
+  background: var(--surface);
+  border: 2px solid var(--line);
   border-radius: 8px;
-  box-shadow: 3px 4px #101010;
+  box-shadow: 3px 4px var(--shadow);
 }
-.header .contact { background: var(--lime); padding: .65em 1.3em; }
-.header a:hover { text-decoration: underline; }
+.header .contact { background: var(--accent-fill); color: var(--on-accent); padding: .65em 1.3em; }
 .intro {
   position: absolute;
   left: 50%;
@@ -60,7 +58,7 @@
 }
 .intro b {
   font-weight: 750;
-  background: linear-gradient(transparent 70%, var(--lime) 70% 95%, transparent 95%);
+  background: var(--marker) 0 93.33% / 100% 25% no-repeat;
   padding-right: .07em;
 }
 .role {
@@ -80,8 +78,8 @@
   width: min(3.4vw, 6vh);
   top: 34%;
   right: 56%;
-  fill: #ffb8df;
-  stroke: black;
+  fill: var(--spark);
+  stroke: var(--on-accent);
   stroke-width: 2;
   rotate: -10deg;
 }
@@ -108,8 +106,9 @@
   border-radius: 12px;
 }
 .row[aria-pressed=true] {
-  background: var(--lime);
-  box-shadow: 5px 6px #101010;
+  background: var(--accent-fill);
+  box-shadow: 5px 6px var(--shadow);
+  color: var(--on-accent);
 }
 .row:hover { opacity: 1 !important; }
 .row, .controls button { cursor: pointer; }
@@ -118,10 +117,14 @@
   place-items: center;
   height: 76%;
   aspect-ratio: 1;
-  border: 1.6px solid black;
+  border: 1.6px solid var(--on-accent);
   border-radius: 7px;
 }
 .tile svg { width: 58%; height: 58%; }
+:global(:root[data-theme="night"]) .row[aria-pressed=true] .tile {
+  background: var(--page);
+  color: var(--ink);
+}
 .controls {
   position: absolute;
   top: 345%;
@@ -138,9 +141,9 @@
   width: clamp(28px, 4.5vh, 42px);
   aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: 1px 2px black;
+  box-shadow: 1px 2px var(--shadow);
 }
-.controls button:hover { background: var(--lime); }
+.controls button:hover { background: var(--accent-fill); color: var(--on-accent); }
 .controls button svg { width: 60%; }
 @media (max-aspect-ratio: 1/1) {
   .scene { --gutter: 5vw; }
@@ -166,7 +169,8 @@
 }
 
 .wheel[data-active="true"] .controls button {
-  background: var(--lime);
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 .go {
   margin-left: auto;
